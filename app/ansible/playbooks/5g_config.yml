@@ -1,0 +1,53 @@
+---
+- name: Configure 5G Network Slicing
+  hosts: 5g_core
+  gather_facts: no
+  
+  tasks:
+    - name: Create network slice
+      uri:
+        url: "http://{{ ansible_host }}:8080/api/slices"
+        method: POST
+        body:
+          slice_id: "{{ slice_id | default('slice-001') }}"
+          slice_name: "{{ slice_name | default('enterprise-slice') }}"
+          bandwidth: "{{ bandwidth | default(100) }}"
+          latency: "{{ latency | default(10) }}"
+          priority: "{{ priority | default(1) }}"
+        body_format: json
+        status_code: 201
+      register: slice_result
+    
+    - name: Configure QoS policies
+      uri:
+        url: "http://{{ ansible_host }}:8080/api/qos"
+        method: POST
+        body:
+          qos_id: "{{ qos_id | default('qos-001') }}"
+          slice_id: "{{ slice_id | default('slice-001') }}"
+          guaranteed_throughput: "{{ throughput | default(50) }}"
+          max_latency: "{{ max_latency | default(20) }}"
+          priority_level: "{{ priority | default(1) }}"
+        body_format: json
+        status_code: 201
+      register: qos_result
+    
+    - name: Deploy UPF configuration
+      uri:
+        url: "http://{{ ansible_host }}:8080/api/upf"
+        method: POST
+        body:
+          upf_id: "{{ upf_id | default('upf-001') }}"
+          slice_id: "{{ slice_id | default('slice-001') }}"
+          n3_address: "{{ n3_address | default('192.168.1.1') }}"
+          n4_address: "{{ n4_address | default('192.168.2.1') }}"
+        body_format: json
+        status_code: 201
+      register: upf_result
+    
+    - name: Display configuration results
+      debug:
+        msg:
+          - "Slice created: {{ slice_result.status }}"
+          - "QoS configured: {{ qos_result.status }}"
+          - "UPF deployed: {{ upf_result.status }}"

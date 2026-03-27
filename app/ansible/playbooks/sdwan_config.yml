@@ -1,0 +1,46 @@
+---
+- name: Configure SD-WAN Edge Devices
+  hosts: sdwan_edges
+  gather_facts: no
+  vars:
+    ansible_network_os: ios
+    ansible_connection: network_cli
+    
+  tasks:
+    - name: Configure interface for SD-WAN
+      ios_config:
+        lines:
+          - description SD-WAN Uplink to Cloud
+          - bandwidth {{ bandwidth | default(100) }}
+          - ip address {{ ip_address }}
+          - no shutdown
+        parents: interface {{ interface | default('GigabitEthernet1') }}
+      register: interface_config
+    
+    - name: Configure VRF for SD-WAN
+      ios_config:
+        lines:
+          - vrf definition SDWAN
+          - rd {{ rd_value | default('65000:1') }}
+          - route-target export {{ rt_value | default('65000:1') }}
+          - route-target import {{ rt_value | default('65000:1') }}
+        parents: vrf definition SDWAN
+      register: vrf_config
+    
+    - name: Configure Application-Aware Routing
+      ios_config:
+        lines:
+          - policy-map type control SDWAN-POLICY
+          - class type control {{ app_class | default('critical') }}
+          - set path preference {{ path_type | default('direct-internet') }}
+          - class type control {{ app_class | default('standard') }}
+          - set path preference {{ path_type | default('mpls') }}
+        parents: policy-map type control SDWAN-POLICY
+      register: aar_config
+    
+    - name: Display configuration results
+      debug:
+        msg:
+          - "Interface configuration: {{ interface_config.changed }}"
+          - "VRF configuration: {{ vrf_config.changed }}"
+          - "AAR configuration: {{ aar_config.changed }}"

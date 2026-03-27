@@ -1,0 +1,26 @@
+all:
+  children:
+    sdwan_edges:
+      hosts:
+        branch1:
+          ansible_host: 192.168.1.10
+          ansible_network_os: ios
+          ansible_user: admin
+          interface: GigabitEthernet1
+          bandwidth: 100
+          ip_address: 10.1.1.1/24
+        branch2:
+          ansible_host: 192.168.1.11
+          ansible_network_os: ios
+          ansible_user: admin
+          interface: GigabitEthernet1
+          bandwidth: 50
+          ip_address: 10.1.2.1/24
+    5g_core:
+      hosts:
+        core1:
+          ansible_host: 10.0.1.100
+          slice_id: enterprise-slice-001
+          bandwidth: 1000
+          latency: 5
+          priority: 1

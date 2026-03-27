@@ -1,0 +1,17 @@
+flask
+flask-cors
+boto3
+ansible-runner
+python-docx
+pandas
+matplotlib
+seaborn
+jinja2
+pyyaml
+requests
+gunicorn
+python-pptx
+networkx
+cryptography
+click
+pyjwt
